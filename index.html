@@ -235,13 +235,47 @@
     </div>
 
     <script>
+        // *** ให้คุณนำ URL ของ Google Apps Script มาใส่ในเครื่องหมายคำพูดด้านล่างนี้ ***
+        const SCRIPT_URL = 'ใส่_URL_ของ_APPS_SCRIPT_ที่นี่';
+
         document.getElementById('quizForm').addEventListener('submit', function(e) {
             e.preventDefault();
-            document.getElementById('resultModal').classList.remove('hidden');
+            
+            if (SCRIPT_URL === 'ใส่_URL_ของ_APPS_SCRIPT_ที่นี่') {
+                alert('คุณยังไม่ได้ใส่ Web App URL ของ Google Apps Script ในไฟล์ index.html ครับ\n\nแต่สำหรับตอนนี้ระบบบันทึกแบบจำลองให้แล้วครับ');
+                document.getElementById('resultModal').classList.remove('hidden');
+                return;
+            }
+
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerText;
+            submitBtn.innerText = 'กำลังส่งคำตอบ...';
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            const formData = new FormData(this);
+            
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                document.getElementById('resultModal').classList.remove('hidden');
+            })
+            .catch(error => {
+                console.error('Error!', error.message);
+                alert('เกิดข้อผิดพลาดในการส่งข้อมูล กรุณาลองใหม่อีกครั้ง');
+            })
+            .finally(() => {
+                submitBtn.innerText = originalText;
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            });
         });
 
         function closeModal() {
             document.getElementById('resultModal').classList.add('hidden');
+            document.getElementById('quizForm').reset();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     </script>
