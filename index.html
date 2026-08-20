@@ -254,10 +254,14 @@
             submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
 
             const formData = new FormData(this);
+            const data = new URLSearchParams();
+            for (const pair of formData) {
+                data.append(pair[0], pair[1]);
+            }
             
             fetch(SCRIPT_URL, {
                 method: 'POST',
-                body: formData,
+                body: data,
                 mode: 'no-cors'
             })
             .then(response => {
